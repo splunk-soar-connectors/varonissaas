@@ -46,7 +46,9 @@ class VaronisSaaSTest(unittest.TestCase):
                 VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
             }
         )
-        self.connector.get_config = MagicMock(return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key"})
+        self.connector.get_config = MagicMock(
+            return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key"}
+        )
 
         self.assertTrue(self.connector.initialize())
 
@@ -61,7 +63,11 @@ class VaronisSaaSTest(unittest.TestCase):
             }
         )
         self.connector.get_config = MagicMock(
-            return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key", "verify_server_cert": False}
+            return_value={
+                VDSP_JSON_BASE_URL_KEY: "https://test.com",
+                VDSP_SCRT: "api-key",
+                "verify_server_cert": False,
+            }
         )
 
         self.assertTrue(self.connector.initialize())
@@ -76,7 +82,9 @@ class VaronisSaaSTest(unittest.TestCase):
             VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
         }
         self.connector.load_state = MagicMock(return_value=state)
-        self.connector.get_config = MagicMock(return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key"})
+        self.connector.get_config = MagicMock(
+            return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key"}
+        )
         self.connector.get_asset_id = MagicMock(return_value=42)
         self.connector.save_state = MagicMock()
         encryption_helper.encrypt.return_value = "encrypted-token"
@@ -98,7 +106,9 @@ class VaronisSaaSTest(unittest.TestCase):
             VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
         }
         self.connector.load_state = MagicMock(return_value=state)
-        self.connector.get_config = MagicMock(return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key"})
+        self.connector.get_config = MagicMock(
+            return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key"}
+        )
         self.connector.get_asset_id = MagicMock(return_value=42)
         encryption_helper.decrypt.return_value = "decrypted-token"
 
@@ -116,7 +126,9 @@ class VaronisSaaSTest(unittest.TestCase):
             VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
         }
         self.connector.load_state = MagicMock(return_value=state)
-        self.connector.get_config = MagicMock(return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key"})
+        self.connector.get_config = MagicMock(
+            return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key"}
+        )
         self.connector.get_asset_id = MagicMock(return_value=42)
         encryption_helper.decrypt.side_effect = ValueError("bad ciphertext")
 
@@ -153,7 +165,9 @@ class VaronisSaaSTest(unittest.TestCase):
         actual_result = action_result.get_data()
 
         # Assert
-        self.connector._make_search_call.assert_called_once_with(action_result, query=expected_search_query, page=1, count=VDSP_MAX_ALERTS)
+        self.connector._make_search_call.assert_called_once_with(
+            action_result, query=expected_search_query, page=1, count=VDSP_MAX_ALERTS
+        )
         self.assertTrue(status)
         self.assertEqual(
             actual_result,
@@ -192,7 +206,9 @@ class VaronisSaaSTest(unittest.TestCase):
         actual_result = action_result.get_data()
 
         # Assert
-        self.connector._make_search_call.assert_called_once_with(action_result, query=expected_search_query, page=2, count=VDSP_MAX_ALERTS)
+        self.connector._make_search_call.assert_called_once_with(
+            action_result, query=expected_search_query, page=2, count=VDSP_MAX_ALERTS
+        )
         self.assertTrue(status)
         self.assertEqual(
             actual_result,
@@ -211,7 +227,9 @@ class VaronisSaaSTest(unittest.TestCase):
             expected_result = json.load(file)
 
         self.connector._make_search_call = MagicMock(return_value=(True, search_response))
-        param = {"alert_id": "EE53B604-087A-499C-88F5-7E97ABA5BD9E|A08C35C2-731A-4EA1-B350-11204EACA972"}
+        param = {
+            "alert_id": "EE53B604-087A-499C-88F5-7E97ABA5BD9E|A08C35C2-731A-4EA1-B350-11204EACA972"
+        }
         action_result = ActionResult(param)
         self.connector.add_action_result = MagicMock(return_value=action_result)
 
@@ -295,7 +313,9 @@ class VaronisSaaSTest(unittest.TestCase):
                 VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
             }
         )
-        self.connector.get_config = MagicMock(return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key"})
+        self.connector.get_config = MagicMock(
+            return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key"}
+        )
 
         self.assertTrue(self.connector.initialize())
 
@@ -308,33 +328,47 @@ class VaronisSaaSTest(unittest.TestCase):
     def test_on_poll_caps_activity_window_to_max_interval(self):
         # A large ingest_period must be clamped so the activity window never
         # spans more than VDSP_MAX_INGEST_INTERVAL_DAYS.
-        recent_cursor = (datetime.now(timezone.utc) - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%S.%f%z")
+        recent_cursor = (datetime.now(timezone.utc) - timedelta(days=2)).strftime(
+            "%Y-%m-%dT%H:%M:%S.%f%z"
+        )
         self.connector._state = {VDSP_LAST_FETCH_TIME: recent_cursor}
-        self.connector.get_config = MagicMock(return_value={VDSP_INGEST_PERIOD_KEY: "30 day", VDSP_INGEST_ARTIFACTS_FLAG: False})
+        self.connector.get_config = MagicMock(
+            return_value={VDSP_INGEST_PERIOD_KEY: "30 day", VDSP_INGEST_ARTIFACTS_FLAG: False}
+        )
         action_result = ActionResult({})
         self.connector.add_action_result = MagicMock(return_value=action_result)
 
         captured = {}
-        self.connector._get_alerts_payload = MagicMock(side_effect=lambda **kwargs: captured.update(kwargs) or MagicMock())
+        self.connector._get_alerts_payload = MagicMock(
+            side_effect=lambda **kwargs: captured.update(kwargs) or MagicMock()
+        )
         self.connector._make_search_call = MagicMock(return_value=(True, {"hasResults": False}))
 
         status = self.connector._on_poll({})
 
         self.assertTrue(status)
-        earliest = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=VDSP_MAX_INGEST_INTERVAL_DAYS)
+        earliest = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(
+            days=VDSP_MAX_INGEST_INTERVAL_DAYS
+        )
         self.assertAlmostEqual(captured["start_time"], earliest, delta=timedelta(seconds=60))
 
     def test_on_poll_caps_ingest_cursor_to_max_interval(self):
         # A cursor that has fallen far behind must be clamped so the ingest-time
         # window never spans more than VDSP_MAX_INGEST_INTERVAL_DAYS.
-        old_cursor = (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%S.%f%z")
+        old_cursor = (datetime.now(timezone.utc) - timedelta(days=30)).strftime(
+            "%Y-%m-%dT%H:%M:%S.%f%z"
+        )
         self.connector._state = {VDSP_LAST_FETCH_TIME: old_cursor}
-        self.connector.get_config = MagicMock(return_value={VDSP_INGEST_PERIOD_KEY: "1 day", VDSP_INGEST_ARTIFACTS_FLAG: False})
+        self.connector.get_config = MagicMock(
+            return_value={VDSP_INGEST_PERIOD_KEY: "1 day", VDSP_INGEST_ARTIFACTS_FLAG: False}
+        )
         action_result = ActionResult({})
         self.connector.add_action_result = MagicMock(return_value=action_result)
 
         captured = {}
-        self.connector._get_alerts_payload = MagicMock(side_effect=lambda **kwargs: captured.update(kwargs) or MagicMock())
+        self.connector._get_alerts_payload = MagicMock(
+            side_effect=lambda **kwargs: captured.update(kwargs) or MagicMock()
+        )
         self.connector._make_search_call = MagicMock(return_value=(True, {"hasResults": False}))
 
         status = self.connector._on_poll({})

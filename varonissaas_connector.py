@@ -75,7 +75,9 @@ class VaronisSaasConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, {})
 
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
             None,
         )
 
@@ -115,7 +117,9 @@ class VaronisSaasConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -222,7 +226,9 @@ class VaronisSaasConnector(BaseConnector):
 
         return self._process_response(resp, action_result)
 
-    def _make_search_call(self, action_result, query: SearchRequest, count: int, page: int = 1) -> RetVal:
+    def _make_search_call(
+        self, action_result, query: SearchRequest, count: int, page: int = 1
+    ) -> RetVal:
         ret_val, results = self._make_rest_call(
             action_result=action_result,
             url_suffix=VDSP_SEARCH_ENDPOINT,
@@ -235,7 +241,9 @@ class VaronisSaasConnector(BaseConnector):
             self.save_progress("Faild to make search query call.")
             return action_result.get_status()
 
-        search_result_location = next(filter(lambda x: (x["dataType"] == "rows"), results))["location"]
+        search_result_location = next(filter(lambda x: x["dataType"] == "rows", results))[
+            "location"
+        ]
         self.debug_print("Search result location", search_result_location)
 
         ret_val, results = self._make_rest_call(
@@ -246,7 +254,9 @@ class VaronisSaasConnector(BaseConnector):
         )
 
         if phantom.is_fail(ret_val):
-            self.error_print(f"Failed to get search results. Location: {search_result_location}. Error: {action_result.get_message()}")
+            self.error_print(
+                f"Failed to get search results. Location: {search_result_location}. Error: {action_result.get_message()}"
+            )
             self.save_progress("Faild to get results of search query call.")
             return action_result.get_status()
 
@@ -269,7 +279,9 @@ class VaronisSaasConnector(BaseConnector):
 
         self._access_token = response[VDSP_ACCESS_TOKEN_KEY]
         self._state[VDSP_TOKEN_TYPE_KEY] = response[VDSP_TOKEN_TYPE_KEY]
-        self._state[VDSP_EXPIRES_IN_KEY] = int(time.time()) + response[VDSP_EXPIRES_IN_KEY] - VDSP_REQUEST_TIMEOUT
+        self._state[VDSP_EXPIRES_IN_KEY] = (
+            int(time.time()) + response[VDSP_EXPIRES_IN_KEY] - VDSP_REQUEST_TIMEOUT
+        )
 
         self.debug_print("Expiration time", self._state[VDSP_EXPIRES_IN_KEY])
 
@@ -347,7 +359,9 @@ class VaronisSaasConnector(BaseConnector):
 
         return payload
 
-    def _get_alerted_events_payload(self, alert_ids: list[str], descending_order: bool = True) -> SearchRequest:
+    def _get_alerted_events_payload(
+        self, alert_ids: list[str], descending_order: bool = True
+    ) -> SearchRequest:
         """Get alerted events parameters
 
         :type alert_ids: ``List[str]``
@@ -369,7 +383,9 @@ class VaronisSaasConnector(BaseConnector):
         :rtype: ``bool``
 
         """
-        return self._make_rest_call(action_result, VDSP_UPDATE_ALET_STATUS_ENDPOINT, method="POST", json=query)
+        return self._make_rest_call(
+            action_result, VDSP_UPDATE_ALET_STATUS_ENDPOINT, method="POST", json=query
+        )
 
     def _create_container(self, data: AlertItem):
         container = dict()
@@ -445,7 +461,9 @@ class VaronisSaasConnector(BaseConnector):
         descending_order = param.get("descending_order", True)
 
         try:
-            user_names = tools.try_convert(user_names, lambda x: tools.multi_value_to_string_list(x))
+            user_names = tools.try_convert(
+                user_names, lambda x: tools.multi_value_to_string_list(x)
+            )
 
             if last_days:
                 last_days = tools.try_convert(
@@ -460,9 +478,15 @@ class VaronisSaasConnector(BaseConnector):
             if user_names and len(user_names) > VDSP_MAX_USERS_TO_SEARCH:
                 raise ValueError(f"cannot provide more then {VDSP_MAX_USERS_TO_SEARCH} users")
 
-            alert_severities = tools.try_convert(alert_severities, lambda x: tools.multi_value_to_string_list(x))
-            device_names = tools.try_convert(device_names, lambda x: tools.multi_value_to_string_list(x))
-            threat_model_names = tools.try_convert(threat_model_names, lambda x: tools.multi_value_to_string_list(x))
+            alert_severities = tools.try_convert(
+                alert_severities, lambda x: tools.multi_value_to_string_list(x)
+            )
+            device_names = tools.try_convert(
+                device_names, lambda x: tools.multi_value_to_string_list(x)
+            )
+            threat_model_names = tools.try_convert(
+                threat_model_names, lambda x: tools.multi_value_to_string_list(x)
+            )
             max_results = tools.try_convert(
                 max_results,
                 lambda x: int(x),
@@ -479,7 +503,9 @@ class VaronisSaasConnector(BaseConnector):
                 ValueError(f"end_time should be in iso format, but it is {start_time}."),
             )
 
-            alert_statuses = tools.try_convert(alert_statuses, lambda x: tools.multi_value_to_string_list(x))
+            alert_statuses = tools.try_convert(
+                alert_statuses, lambda x: tools.multi_value_to_string_list(x)
+            )
             page = tools.try_convert(
                 page,
                 lambda x: int(x),
@@ -489,7 +515,9 @@ class VaronisSaasConnector(BaseConnector):
             if alert_severities:
                 for severity in alert_severities:
                     if severity.lower() not in ALERT_SEVERITIES:
-                        raise ValueError(f"There is no severity {severity}. Posible severities: {ALERT_SEVERITIES}")
+                        raise ValueError(
+                            f"There is no severity {severity}. Posible severities: {ALERT_SEVERITIES}"
+                        )
 
             if alert_statuses:
                 for status in alert_statuses:
@@ -510,7 +538,9 @@ class VaronisSaasConnector(BaseConnector):
 
             self.debug_print("Alert search request payload:", json.dumps(payload.to_dict()))
 
-            ret_val, results = self._make_search_call(action_result, query=payload, page=page, count=max_results)
+            ret_val, results = self._make_search_call(
+                action_result, query=payload, page=page, count=max_results
+            )
 
             self.debug_print("Request completed", ret_val)
 
@@ -545,7 +575,9 @@ class VaronisSaasConnector(BaseConnector):
             status_id = ALERT_STATUSES[status.lower()]
 
             query: dict[str, Any] = {
-                "AlertGuids": tools.try_convert(alert_id, lambda x: tools.multi_value_to_string_list(x)),
+                "AlertGuids": tools.try_convert(
+                    alert_id, lambda x: tools.multi_value_to_string_list(x)
+                ),
                 "closeReasonId": CLOSE_REASONS["none"],
                 "statusId": status_id,
             }
@@ -572,7 +604,9 @@ class VaronisSaasConnector(BaseConnector):
             alert_id = param["alert_id"]
             close_reason = param["close_reason"]
 
-            close_reasons = list(filter(lambda name: not tools.strEqual(name, "none"), CLOSE_REASONS.keys()))
+            close_reasons = list(
+                filter(lambda name: not tools.strEqual(name, "none"), CLOSE_REASONS.keys())
+            )
             if close_reason.lower() not in close_reasons:
                 raise ValueError(f"close reason must be one of {close_reasons}")
 
@@ -625,7 +659,9 @@ class VaronisSaasConnector(BaseConnector):
 
             payload = self._get_alerted_events_payload(alert_ids, descending_order)
 
-            ret_val, results = self._make_search_call(action_result, query=payload, page=page, count=count)
+            ret_val, results = self._make_search_call(
+                action_result, query=payload, page=page, count=count
+            )
 
             if phantom.is_fail(ret_val):
                 self.error_print("Get alerted events failed.")
@@ -648,7 +684,9 @@ class VaronisSaasConnector(BaseConnector):
 
         config = self.get_config()
         last_fetched_time = self._state.get(VDSP_LAST_FETCH_TIME, None)
-        last_fetched_time = tools.try_convert(last_fetched_time, lambda x: datetime.strptime(x, "%Y-%m-%dT%H:%M:%S.%f%z"))
+        last_fetched_time = tools.try_convert(
+            last_fetched_time, lambda x: datetime.strptime(x, "%Y-%m-%dT%H:%M:%S.%f%z")
+        )
         ingest_period = config.get(VDSP_INGEST_PERIOD_KEY, VDSP_DEFAULT_INGEST_PERIOD)
         is_ingest_artifacts = config.get(VDSP_INGEST_ARTIFACTS_FLAG, True)
         alert_status = config.get(VDSP_ALERT_STATUS_KEY, None)
@@ -676,19 +714,27 @@ class VaronisSaasConnector(BaseConnector):
             # start_time is a naive UTC datetime (dateparser), while
             # last_fetched_time is tz-aware (parsed with %z), so each is clamped
             # against a matching-awareness "now".
-            earliest_start_naive = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=VDSP_MAX_INGEST_INTERVAL_DAYS)
+            earliest_start_naive = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(
+                days=VDSP_MAX_INGEST_INTERVAL_DAYS
+            )
             if start_time is None or start_time < earliest_start_naive:
                 start_time = earliest_start_naive
 
             if last_fetched_time is not None:
-                earliest_start_aware = datetime.now(timezone.utc) - timedelta(days=VDSP_MAX_INGEST_INTERVAL_DAYS)
+                earliest_start_aware = datetime.now(timezone.utc) - timedelta(
+                    days=VDSP_MAX_INGEST_INTERVAL_DAYS
+                )
                 if last_fetched_time < earliest_start_aware:
                     last_fetched_time = earliest_start_aware
 
-            self.save_progress(f"Start ingesting data for interval from {start_time}, amount {container_count}")
+            self.save_progress(
+                f"Start ingesting data for interval from {start_time}, amount {container_count}"
+            )
 
             while container_count > 0:
-                max_alerts = VDSP_MAX_ALERTS if container_count > VDSP_MAX_ALERTS else container_count
+                max_alerts = (
+                    VDSP_MAX_ALERTS if container_count > VDSP_MAX_ALERTS else container_count
+                )
                 container_count -= max_alerts
 
                 alert_payload = self._get_alerts_payload(
@@ -701,7 +747,9 @@ class VaronisSaasConnector(BaseConnector):
                 )
 
                 self.save_progress(f"Start ingesting data from {last_fetched_time}")
-                ret_val, alert_results = self._make_search_call(action_result, query=alert_payload, count=max_alerts)
+                ret_val, alert_results = self._make_search_call(
+                    action_result, query=alert_payload, count=max_alerts
+                )
 
                 if phantom.is_fail(ret_val):
                     self.save_progress("On poll Failed.")
@@ -724,7 +772,9 @@ class VaronisSaasConnector(BaseConnector):
                     batch_size = VDSP_MAX_ALERTS
 
                     for batch_alert_ids in tools.batched(alert_ids, batch_size):
-                        event_payload = self._get_alerted_events_payload(batch_alert_ids, descending_order=False)
+                        event_payload = self._get_alerted_events_payload(
+                            batch_alert_ids, descending_order=False
+                        )
 
                         ret_val, event_result = self._make_search_call(
                             action_result,
@@ -748,7 +798,9 @@ class VaronisSaasConnector(BaseConnector):
                     container = self._create_container(alert_res)
 
                     if dict_events:
-                        artifacts = list(map(self._create_artifact, dict_events.get(alert_res.ID, [])))
+                        artifacts = list(
+                            map(self._create_artifact, dict_events.get(alert_res.ID, []))
+                        )
                         container["artifacts"] = artifacts
 
                     containers.append(container)
@@ -757,10 +809,16 @@ class VaronisSaasConnector(BaseConnector):
                 ret_val, message, container_responses = self.save_containers(containers)
 
                 for cr in container_responses:
-                    self.save_progress("Save container returns, ret_val: {}, message: {}, id: {}".format(cr["success"], cr["message"], cr["id"]))
+                    self.save_progress(
+                        "Save container returns, ret_val: {}, message: {}, id: {}".format(
+                            cr["success"], cr["message"], cr["id"]
+                        )
+                    )
 
                 if phantom.is_fail(ret_val):
-                    self.save_progress(f"On poll Failed while saving containers. Message: {message}")
+                    self.save_progress(
+                        f"On poll Failed while saving containers. Message: {message}"
+                    )
                     return action_result.get_status()
 
             self._state[VDSP_LAST_FETCH_TIME] = last_fetched_time.strftime("%Y-%m-%dT%H:%M:%S.%f%z")
@@ -818,7 +876,11 @@ class VaronisSaasConnector(BaseConnector):
         self._session = requests.Session()
 
         try:
-            method_whitelist = "allowed_methods" if hasattr(Retry.DEFAULT, "allowed_methods") else "method_whitelist"
+            method_whitelist = (
+                "allowed_methods"
+                if hasattr(Retry.DEFAULT, "allowed_methods")
+                else "method_whitelist"
+            )
             whitelist_kawargs = {method_whitelist: frozenset(["GET", "POST", "PUT"])}
             retry = Retry(
                 total=REQUEST_RETRIES,
@@ -844,7 +906,9 @@ class VaronisSaasConnector(BaseConnector):
             self._access_token = self._state.get(VDSP_ACCESS_TOKEN_KEY)
             if self._state.get(VDSP_ACCESS_TOKEN_IS_ENCRYPTED) and self._access_token:
                 try:
-                    self._access_token = encryption_helper.decrypt(self._access_token, self.get_asset_id())
+                    self._access_token = encryption_helper.decrypt(
+                        self._access_token, self.get_asset_id()
+                    )
                 except Exception as e:
                     self.error_print("Unable to decrypt stored access token", e)
                     self._access_token = None
@@ -856,7 +920,9 @@ class VaronisSaasConnector(BaseConnector):
             if state < int(time.time()) or not self._access_token:
                 self._authorize(api_key)
 
-            self._headers = {"Authorization": f"{self._state[VDSP_TOKEN_TYPE_KEY]} {self._access_token}"}
+            self._headers = {
+                "Authorization": f"{self._state[VDSP_TOKEN_TYPE_KEY]} {self._access_token}"
+            }
         except Exception as e:
             self.error_print("Authorization", e)
             return phantom.APP_ERROR
@@ -866,7 +932,9 @@ class VaronisSaasConnector(BaseConnector):
     def finalize(self):
         if self._access_token:
             try:
-                self._state[VDSP_ACCESS_TOKEN_KEY] = encryption_helper.encrypt(self._access_token, self.get_asset_id())
+                self._state[VDSP_ACCESS_TOKEN_KEY] = encryption_helper.encrypt(
+                    self._access_token, self.get_asset_id()
+                )
                 self._state[VDSP_ACCESS_TOKEN_IS_ENCRYPTED] = True
             except Exception as e:
                 self.error_print("Unable to encrypt access token", e)

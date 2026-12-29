@@ -493,7 +493,9 @@ class SearchAlertObjectMapper:
         alert_item.CloseReason = row[AlertAttributes.CloseReasonName]
         alert_item.BlacklistLocation = row.get(AlertAttributes.LocationBlacklistedLocation)
         alert_item.AbnormalLocation = row[AlertAttributes.LocationAbnormalLocation]
-        alert_item.NumOfAlertedEvents = try_convert(row[AlertAttributes.EventsCount], lambda x: int(x))
+        alert_item.NumOfAlertedEvents = try_convert(
+            row[AlertAttributes.EventsCount], lambda x: int(x)
+        )
         alert_item.UserName = row[AlertAttributes.UserName]
         alert_item.SamAccountName = row[AlertAttributes.UserSamAccountName]
         alert_item.PrivilegedAccountType = row[AlertAttributes.UserAccountTypeName]
@@ -503,8 +505,12 @@ class SearchAlertObjectMapper:
         )
         alert_item.IPThreatTypes = row[AlertAttributes.DeviceExternalIpThreatTypesName]
         alert_item.Asset = row[AlertAttributes.AssetPath]
-        alert_item.AssetContainsFlaggedData = try_convert(row[AlertAttributes.DataIsFlagged], lambda x: parse_bool_list(x))
-        alert_item.AssetContainsSensitiveData = try_convert(row[AlertAttributes.DataIsSensitive], lambda x: parse_bool_list(x))
+        alert_item.AssetContainsFlaggedData = try_convert(
+            row[AlertAttributes.DataIsFlagged], lambda x: parse_bool_list(x)
+        )
+        alert_item.AssetContainsSensitiveData = try_convert(
+            row[AlertAttributes.DataIsSensitive], lambda x: parse_bool_list(x)
+        )
         alert_item.Platform = row[AlertAttributes.FilerPlatformName]
         alert_item.FileServerOrDomain = row[AlertAttributes.FilerName]
         alert_item.DeviceName = row[AlertAttributes.DeviceHostname]
@@ -544,7 +550,9 @@ class SearchEventObjectMapper:
             event_item.Type = row.get(EventAttributes.EventTypeName)
             event_item.TimeUTC = try_convert(
                 row.get(EventAttributes.EventTimeUtc),
-                lambda x: datetime.strptime(x, "%Y-%m-%dT%H:%M:%S.%f%z").replace(tzinfo=timezone.utc),
+                lambda x: datetime.strptime(x, "%Y-%m-%dT%H:%M:%S.%f%z").replace(
+                    tzinfo=timezone.utc
+                ),
             )
             event_item.Status = row.get(EventAttributes.EventStatusName)
             event_item.Description = row.get(EventAttributes.EventDescription)
@@ -574,13 +582,19 @@ class SearchEventObjectMapper:
                 row.get(EventAttributes.EventByAccountIsLockout),
                 lambda x: parse_bool(x),
             )
-            event_item.IsStaleAccount = try_convert(row.get(EventAttributes.EventByAccountIsStale), lambda x: parse_bool(x))
+            event_item.IsStaleAccount = try_convert(
+                row.get(EventAttributes.EventByAccountIsStale), lambda x: parse_bool(x)
+            )
             event_item.IsMaliciousIP = try_convert(
                 row.get(EventAttributes.EventDeviceExternalIpIsMalicious),
                 lambda x: parse_bool(x),
             )
-            event_item.ExternalIPThreatTypes = row.get(EventAttributes.EventDeviceExternalIpThreatTypesName, "")
-            event_item.ExternalIPReputation = row.get(EventAttributes.EventDeviceExternalIpReputationName)
+            event_item.ExternalIPThreatTypes = row.get(
+                EventAttributes.EventDeviceExternalIpThreatTypesName, ""
+            )
+            event_item.ExternalIPReputation = row.get(
+                EventAttributes.EventDeviceExternalIpReputationName
+            )
             event_item.OnObjectName = row.get(EventAttributes.EventOnObjectName)
             event_item.OnObjectType = row.get(EventAttributes.EventOnResourceObjectTypeName)
             event_item.OnSamAccountName = row.get(EventAttributes.EventOnAccountSamAccountName)
@@ -625,11 +639,19 @@ class ThreatModelObjectMapper:
 
 class AlertSearchQueryBuilder:
     def __init__(self):
-        self.search_query = Query().set_entity_name("Alert").set_filter(FilterGroup().set_filter_operator(FilterOperator.And))
+        self.search_query = (
+            Query()
+            .set_entity_name("Alert")
+            .set_filter(FilterGroup().set_filter_operator(FilterOperator.And))
+        )
 
-    def with_severities(self: TAlertSearchQueryBuilder, severities: list[str]) -> TAlertSearchQueryBuilder:
+    def with_severities(
+        self: TAlertSearchQueryBuilder, severities: list[str]
+    ) -> TAlertSearchQueryBuilder:
         if severities:
-            severity_condition = Filter().set_path(AlertAttributes.RuleSeverityId).set_operator(EmOperator.In)
+            severity_condition = (
+                Filter().set_path(AlertAttributes.RuleSeverityId).set_operator(EmOperator.In)
+            )
             for severity in severities:
                 severity_id = ALERT_SEVERITIES[severity.lower()]
                 severity_condition.add_value(
@@ -641,15 +663,21 @@ class AlertSearchQueryBuilder:
             self.search_query.filter.add_filter(severity_condition)
         return self
 
-    def with_threat_models(self: TAlertSearchQueryBuilder, threat_models: list[str]) -> TAlertSearchQueryBuilder:
+    def with_threat_models(
+        self: TAlertSearchQueryBuilder, threat_models: list[str]
+    ) -> TAlertSearchQueryBuilder:
         if threat_models:
             rule_condition = Filter().set_path(AlertAttributes.RuleName).set_operator(EmOperator.In)
             for threat_model in threat_models:
-                rule_condition.add_value({AlertAttributes.RuleName: threat_model, "displayValue": "New"})
+                rule_condition.add_value(
+                    {AlertAttributes.RuleName: threat_model, "displayValue": "New"}
+                )
             self.search_query.filter.add_filter(rule_condition)
         return self
 
-    def with_alert_ids(self: TAlertSearchQueryBuilder, alert_ids: list[str]) -> TAlertSearchQueryBuilder:
+    def with_alert_ids(
+        self: TAlertSearchQueryBuilder, alert_ids: list[str]
+    ) -> TAlertSearchQueryBuilder:
         if alert_ids:
             alert_condition = Filter().set_path(AlertAttributes.Id).set_operator(EmOperator.In)
             for alert_id in alert_ids:
@@ -659,15 +687,21 @@ class AlertSearchQueryBuilder:
 
     def with_device(self: TAlertSearchQueryBuilder, devices: list[str]) -> TAlertSearchQueryBuilder:
         if devices:
-            device_condition = Filter().set_path(AlertAttributes.DeviceHostname).set_operator(EmOperator.In)
+            device_condition = (
+                Filter().set_path(AlertAttributes.DeviceHostname).set_operator(EmOperator.In)
+            )
             for device in devices:
-                device_condition.add_value({AlertAttributes.DeviceHostname: device, "displayValue": device})
+                device_condition.add_value(
+                    {AlertAttributes.DeviceHostname: device, "displayValue": device}
+                )
             self.search_query.filter.add_filter(device_condition)
         return self
 
     def with_users(self: TAlertSearchQueryBuilder, users: list[str]) -> TAlertSearchQueryBuilder:
         if users:
-            user_condition = Filter().set_path(AlertAttributes.UserIdentityName).set_operator(EmOperator.In)
+            user_condition = (
+                Filter().set_path(AlertAttributes.UserIdentityName).set_operator(EmOperator.In)
+            )
             for user_name in users:
                 user_condition.add_value(
                     {
@@ -678,12 +712,18 @@ class AlertSearchQueryBuilder:
             self.search_query.filter.add_filter(user_condition)
         return self
 
-    def with_statuses(self: TAlertSearchQueryBuilder, statuses: list[str]) -> TAlertSearchQueryBuilder:
+    def with_statuses(
+        self: TAlertSearchQueryBuilder, statuses: list[str]
+    ) -> TAlertSearchQueryBuilder:
         if statuses:
-            status_condition = Filter().set_path(AlertAttributes.StatusId).set_operator(EmOperator.In)
+            status_condition = (
+                Filter().set_path(AlertAttributes.StatusId).set_operator(EmOperator.In)
+            )
             for status in statuses:
                 status_id = ALERT_STATUSES[status.lower()]
-                status_condition.add_value({AlertAttributes.StatusId: status_id, "displayValue": status})
+                status_condition.add_value(
+                    {AlertAttributes.StatusId: status_id, "displayValue": status}
+                )
             self.search_query.filter.add_filter(status_condition)
         return self
 
@@ -733,7 +773,9 @@ class AlertSearchQueryBuilder:
             self.search_query.filter.add_filter(ingest_time_condition)
         return self
 
-    def with_last_days(self: TAlertSearchQueryBuilder, last_days: Optional[int]) -> TAlertSearchQueryBuilder:
+    def with_last_days(
+        self: TAlertSearchQueryBuilder, last_days: Optional[int]
+    ) -> TAlertSearchQueryBuilder:
         if last_days:
             time_condition = (
                 Filter()
@@ -745,7 +787,12 @@ class AlertSearchQueryBuilder:
         return self
 
     def with_aggregation(self: TAlertSearchQueryBuilder) -> TAlertSearchQueryBuilder:
-        aggregation = Filter().set_path(AlertAttributes.Aggregate).set_operator(EmOperator.Equals).add_value({AlertAttributes.Aggregate: 1})
+        aggregation = (
+            Filter()
+            .set_path(AlertAttributes.Aggregate)
+            .set_operator(EmOperator.Equals)
+            .add_value({AlertAttributes.Aggregate: 1})
+        )
         self.search_query.filter.add_filter(aggregation)
         return self
 
@@ -757,11 +804,19 @@ class EventSearchQueryBuilder:
     def __init__(
         self,
     ):
-        self.search_query = Query().set_entity_name("Event").set_filter(FilterGroup().set_filter_operator(FilterOperator.And))
+        self.search_query = (
+            Query()
+            .set_entity_name("Event")
+            .set_filter(FilterGroup().set_filter_operator(FilterOperator.And))
+        )
 
-    def with_alert_ids(self: TEventSearchQueryBuilder, alert_ids: list[str]) -> TEventSearchQueryBuilder:
+    def with_alert_ids(
+        self: TEventSearchQueryBuilder, alert_ids: list[str]
+    ) -> TEventSearchQueryBuilder:
         if alert_ids:
-            event_condition = Filter().set_path(EventAttributes.EventAlertId).set_operator(EmOperator.In)
+            event_condition = (
+                Filter().set_path(EventAttributes.EventAlertId).set_operator(EmOperator.In)
+            )
             for alert_id in alert_ids:
                 event_condition.add_value({EventAttributes.EventAlertId: alert_id})
             self.search_query.filter.add_filter(event_condition)
@@ -793,7 +848,9 @@ class EventSearchQueryBuilder:
             self.search_query.filter.add_filter(time_condition)
         return self
 
-    def with_last_days(self: TEventSearchQueryBuilder, last_days: Optional[int]) -> TEventSearchQueryBuilder:
+    def with_last_days(
+        self: TEventSearchQueryBuilder, last_days: Optional[int]
+    ) -> TEventSearchQueryBuilder:
         if last_days:
             time_condition = (
                 Filter()
@@ -814,11 +871,15 @@ class SearchRequestBuilder:
         self.rows = Rows().set_columns(attribute_paths)
         self.request_params = RequestParams()
 
-    def with_ordering(self: TSearchRequestBuilder, column: str, desc: bool) -> TSearchRequestBuilder:
+    def with_ordering(
+        self: TSearchRequestBuilder, column: str, desc: bool
+    ) -> TSearchRequestBuilder:
         self.rows.add_ordering({"Path": column, "SortOrder": "Desc" if desc else "Asc"})
         return self
 
-    def with_request_params(self: TSearchRequestBuilder, source: int, source_name: str) -> TSearchRequestBuilder:
+    def with_request_params(
+        self: TSearchRequestBuilder, source: int, source_name: str
+    ) -> TSearchRequestBuilder:
         self.request_params.set_search_source_name(source_name).set_search_source(source)
         return self
 
