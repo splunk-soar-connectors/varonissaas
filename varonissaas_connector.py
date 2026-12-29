@@ -42,7 +42,6 @@ import varonissaas_tools as tools
 from varonissaas_consts import *
 from varonissaas_search import *
 
-
 REQUEST_RETRIES = 8
 REQUEST_BACKOFF_FACTOR = 0.5
 HTTP_STATUS_WHITE_LIST = [304, 206]

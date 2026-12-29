@@ -26,7 +26,6 @@ from typing import Any, Optional, TypeVar
 from varonissaas_consts import VDSP_MAX_DAYS_BACK
 from varonissaas_tools import *
 
-
 TFilter = TypeVar("TFilter", bound="Filter")
 TFilterGroup = TypeVar("TFilterGroup", bound="FilterGroup")
 TQuery = TypeVar("TQuery", bound="Query")
