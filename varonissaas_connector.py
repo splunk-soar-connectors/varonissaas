@@ -38,8 +38,8 @@ from requests.adapters import HTTPAdapter
 from requests.models import Response
 from urllib3 import Retry
 
+import varonissaas_consts as consts
 import varonissaas_tools as tools
-from varonissaas_consts import *
 from varonissaas_search import *
 
 REQUEST_RETRIES = 8
@@ -166,7 +166,7 @@ class VaronisSaasConnector(BaseConnector):
         auth=None,
         params=None,
         data=None,
-        timeout=VDSP_REQUEST_TIMEOUT,
+        timeout=consts.VDSP_REQUEST_TIMEOUT,
         **kwargs,
     ) -> Response:
         address = full_url if full_url else tools.urljoin(self._base_url, url_suffix)
@@ -197,7 +197,7 @@ class VaronisSaasConnector(BaseConnector):
         params=None,
         data=None,
         json=None,
-        timeout=VDSP_REQUEST_TIMEOUT,
+        timeout=consts.VDSP_REQUEST_TIMEOUT,
         **kwargs,
     ):
         try:
@@ -230,7 +230,7 @@ class VaronisSaasConnector(BaseConnector):
     ) -> RetVal:
         ret_val, results = self._make_rest_call(
             action_result=action_result,
-            url_suffix=VDSP_SEARCH_ENDPOINT,
+            url_suffix=consts.VDSP_SEARCH_ENDPOINT,
             method="POST",
             json=query.to_dict(),
         )
@@ -247,7 +247,7 @@ class VaronisSaasConnector(BaseConnector):
 
         ret_val, results = self._make_rest_call(
             action_result=action_result,
-            url_suffix=f"{VDSP_SEARCH_RESULT_ENDPOINT}/{search_result_location}",
+            url_suffix=f"{consts.VDSP_SEARCH_RESULT_ENDPOINT}/{search_result_location}",
             method="GET",
             params=get_query_range(count, page),
         )
@@ -267,22 +267,22 @@ class VaronisSaasConnector(BaseConnector):
         ret_val, response = self._make_rest_call(
             action_result=action_result,
             method="POST",
-            url_suffix=VDSP_AUTH_ENDPOINT,
+            url_suffix=consts.VDSP_AUTH_ENDPOINT,
             data="grant_type=varonis_custom",
             headers=headers,
         )
 
         if phantom.is_fail(ret_val):
-            self.save_progress(f"Faild to authorize on {VDSP_AUTH_ENDPOINT} endpoint.")
+            self.save_progress(f"Faild to authorize on {consts.VDSP_AUTH_ENDPOINT} endpoint.")
             return action_result.get_status()
 
-        self._access_token = response[VDSP_ACCESS_TOKEN_KEY]
-        self._state[VDSP_TOKEN_TYPE_KEY] = response[VDSP_TOKEN_TYPE_KEY]
-        self._state[VDSP_EXPIRES_IN_KEY] = (
-            int(time.time()) + response[VDSP_EXPIRES_IN_KEY] - VDSP_REQUEST_TIMEOUT
+        self._access_token = response[consts.VDSP_ACCESS_TOKEN_KEY]
+        self._state[consts.VDSP_TOKEN_TYPE_KEY] = response[consts.VDSP_TOKEN_TYPE_KEY]
+        self._state[consts.VDSP_EXPIRES_IN_KEY] = (
+            int(time.time()) + response[consts.VDSP_EXPIRES_IN_KEY] - consts.VDSP_REQUEST_TIMEOUT
         )
 
-        self.debug_print("Expiration time", self._state[VDSP_EXPIRES_IN_KEY])
+        self.debug_print("Expiration time", self._state[consts.VDSP_EXPIRES_IN_KEY])
 
         return response
 
@@ -383,7 +383,7 @@ class VaronisSaasConnector(BaseConnector):
 
         """
         return self._make_rest_call(
-            action_result, VDSP_UPDATE_ALET_STATUS_ENDPOINT, method="POST", json=query
+            action_result, consts.VDSP_UPDATE_ALET_STATUS_ENDPOINT, method="POST", json=query
         )
 
     def _create_container(self, data: AlertItem):
@@ -432,7 +432,7 @@ class VaronisSaasConnector(BaseConnector):
         self.save_progress("Connecting to endpoint")
 
         # make rest call
-        ret_val, _ = self._make_rest_call(action_result, VDSP_TEST_CONNECTION_ENDPOINT)
+        ret_val, _ = self._make_rest_call(action_result, consts.VDSP_TEST_CONNECTION_ENDPOINT)
 
         if phantom.is_fail(ret_val):
             self.save_progress("Test Connectivity Failed.")
@@ -449,7 +449,7 @@ class VaronisSaasConnector(BaseConnector):
 
         threat_model_names = param.get("threat_model_name", None)
         page = param.get("page", 1)
-        max_results = param.get("max_results", VDSP_MAX_ALERTS)
+        max_results = param.get("max_results", consts.VDSP_MAX_ALERTS)
         start_time = param.get("start_time", None)
         end_time = param.get("end_time", None)
         alert_statuses = param.get("alert_status", None)
@@ -474,8 +474,10 @@ class VaronisSaasConnector(BaseConnector):
                 if last_days <= 0:
                     raise ValueError("last_days cannot be less then 1")
 
-            if user_names and len(user_names) > VDSP_MAX_USERS_TO_SEARCH:
-                raise ValueError(f"cannot provide more then {VDSP_MAX_USERS_TO_SEARCH} users")
+            if user_names and len(user_names) > consts.VDSP_MAX_USERS_TO_SEARCH:
+                raise ValueError(
+                    f"cannot provide more then {consts.VDSP_MAX_USERS_TO_SEARCH} users"
+                )
 
             alert_severities = tools.try_convert(
                 alert_severities, lambda x: tools.multi_value_to_string_list(x)
@@ -641,7 +643,7 @@ class VaronisSaasConnector(BaseConnector):
         try:
             alert_ids = tools.multi_value_to_string_list(param["alert_id"])
             page = param.get("page", 1)
-            count = param.get("max_results", VDSP_MAX_ALERTED_EVENTS)
+            count = param.get("max_results", consts.VDSP_MAX_ALERTED_EVENTS)
             descending_order = param.get("descending_order", True)
 
             count = tools.try_convert(
@@ -682,30 +684,32 @@ class VaronisSaasConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         config = self.get_config()
-        last_fetched_time = self._state.get(VDSP_LAST_FETCH_TIME, None)
+        last_fetched_time = self._state.get(consts.VDSP_LAST_FETCH_TIME, None)
         last_fetched_time = tools.try_convert(
             last_fetched_time, lambda x: datetime.strptime(x, "%Y-%m-%dT%H:%M:%S.%f%z")
         )
-        ingest_period = config.get(VDSP_INGEST_PERIOD_KEY, VDSP_DEFAULT_INGEST_PERIOD)
-        is_ingest_artifacts = config.get(VDSP_INGEST_ARTIFACTS_FLAG, True)
-        alert_status = config.get(VDSP_ALERT_STATUS_KEY, None)
+        ingest_period = config.get(consts.VDSP_INGEST_PERIOD_KEY, consts.VDSP_DEFAULT_INGEST_PERIOD)
+        is_ingest_artifacts = config.get(consts.VDSP_INGEST_ARTIFACTS_FLAG, True)
+        alert_status = config.get(consts.VDSP_ALERT_STATUS_KEY, None)
         alert_status = tools.multi_value_to_string_list(alert_status)
-        threat_model = config.get(VDSP_THREAT_MODEL_KEY, None)
+        threat_model = config.get(consts.VDSP_THREAT_MODEL_KEY, None)
         threat_model = tools.multi_value_to_string_list(threat_model)
-        severity = config.get(VDSP_ALERT_SEVERITY_KEY, None)
+        severity = config.get(consts.VDSP_ALERT_SEVERITY_KEY, None)
         severity = tools.convert_level(severity, list(ALERT_SEVERITIES.keys()))
 
         try:
             container_count = param.get(phantom.APP_JSON_CONTAINER_COUNT, float("inf"))
             start_time = tools.numeric_to_date(ingest_period)
-            artifact_count = param.get(phantom.APP_JSON_ARTIFACT_COUNT, VDSP_MAX_ALERTED_EVENTS)
+            artifact_count = param.get(
+                phantom.APP_JSON_ARTIFACT_COUNT, consts.VDSP_MAX_ALERTED_EVENTS
+            )
             # Clamp the requested artifact count to the valid range accepted by the
             # search API. Missing, non-numeric and non-positive values (0 or negative)
             # all fall back to the maximum.
             artifact_count = tools.try_convert(artifact_count, int)
             if artifact_count is None or artifact_count < 1:
-                artifact_count = VDSP_MAX_ALERTED_EVENTS
-            artifact_count = min(artifact_count, VDSP_MAX_ALERTED_EVENTS)
+                artifact_count = consts.VDSP_MAX_ALERTED_EVENTS
+            artifact_count = min(artifact_count, consts.VDSP_MAX_ALERTED_EVENTS)
 
             # Cap the ingestion window so a single poll never covers more than
             # VDSP_MAX_INGEST_INTERVAL_DAYS, no matter how large the configured
@@ -714,14 +718,14 @@ class VaronisSaasConnector(BaseConnector):
             # last_fetched_time is tz-aware (parsed with %z), so each is clamped
             # against a matching-awareness "now".
             earliest_start_naive = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(
-                days=VDSP_MAX_INGEST_INTERVAL_DAYS
+                days=consts.VDSP_MAX_INGEST_INTERVAL_DAYS
             )
             if start_time is None or start_time < earliest_start_naive:
                 start_time = earliest_start_naive
 
             if last_fetched_time is not None:
                 earliest_start_aware = datetime.now(timezone.utc) - timedelta(
-                    days=VDSP_MAX_INGEST_INTERVAL_DAYS
+                    days=consts.VDSP_MAX_INGEST_INTERVAL_DAYS
                 )
                 if last_fetched_time < earliest_start_aware:
                     last_fetched_time = earliest_start_aware
@@ -732,7 +736,9 @@ class VaronisSaasConnector(BaseConnector):
 
             while container_count > 0:
                 max_alerts = (
-                    VDSP_MAX_ALERTS if container_count > VDSP_MAX_ALERTS else container_count
+                    consts.VDSP_MAX_ALERTS
+                    if container_count > consts.VDSP_MAX_ALERTS
+                    else container_count
                 )
                 container_count -= max_alerts
 
@@ -768,7 +774,7 @@ class VaronisSaasConnector(BaseConnector):
 
                 if is_ingest_artifacts:
                     alert_ids = list(map(lambda x: x.ID, alert_results))
-                    batch_size = VDSP_MAX_ALERTS
+                    batch_size = consts.VDSP_MAX_ALERTS
 
                     for batch_alert_ids in tools.batched(alert_ids, batch_size):
                         event_payload = self._get_alerted_events_payload(
@@ -820,7 +826,9 @@ class VaronisSaasConnector(BaseConnector):
                     )
                     return action_result.get_status()
 
-            self._state[VDSP_LAST_FETCH_TIME] = last_fetched_time.strftime("%Y-%m-%dT%H:%M:%S.%f%z")
+            self._state[consts.VDSP_LAST_FETCH_TIME] = last_fetched_time.strftime(
+                "%Y-%m-%dT%H:%M:%S.%f%z"
+            )
             action_result.update_summary({"alerts_count": len(alert_results)})
 
         except Exception as e:
@@ -870,7 +878,7 @@ class VaronisSaasConnector(BaseConnector):
         optional_config_name = config.get('optional_config_name')
         """
 
-        self._base_url = config.get(VDSP_JSON_BASE_URL_KEY)
+        self._base_url = config.get(consts.VDSP_JSON_BASE_URL_KEY)
         self._verify = config.get("verify_server_cert", True)
         self._session = requests.Session()
 
@@ -899,11 +907,11 @@ class VaronisSaasConnector(BaseConnector):
         except NameError:
             pass
 
-        api_key = config.get(VDSP_SCRT)
+        api_key = config.get(consts.VDSP_SCRT)
 
         try:
-            self._access_token = self._state.get(VDSP_ACCESS_TOKEN_KEY)
-            if self._state.get(VDSP_ACCESS_TOKEN_IS_ENCRYPTED) and self._access_token:
+            self._access_token = self._state.get(consts.VDSP_ACCESS_TOKEN_KEY)
+            if self._state.get(consts.VDSP_ACCESS_TOKEN_IS_ENCRYPTED) and self._access_token:
                 try:
                     self._access_token = encryption_helper.decrypt(
                         self._access_token, self.get_asset_id()
@@ -911,16 +919,16 @@ class VaronisSaasConnector(BaseConnector):
                 except Exception as e:
                     self.error_print("Unable to decrypt stored access token", e)
                     self._access_token = None
-                    self._state.pop(VDSP_ACCESS_TOKEN_KEY, None)
-                    self._state.pop(VDSP_ACCESS_TOKEN_IS_ENCRYPTED, None)
-                    self._state[VDSP_EXPIRES_IN_KEY] = -1
+                    self._state.pop(consts.VDSP_ACCESS_TOKEN_KEY, None)
+                    self._state.pop(consts.VDSP_ACCESS_TOKEN_IS_ENCRYPTED, None)
+                    self._state[consts.VDSP_EXPIRES_IN_KEY] = -1
 
-            state = self._state.get(VDSP_EXPIRES_IN_KEY, -1)
+            state = self._state.get(consts.VDSP_EXPIRES_IN_KEY, -1)
             if state < int(time.time()) or not self._access_token:
                 self._authorize(api_key)
 
             self._headers = {
-                "Authorization": f"{self._state[VDSP_TOKEN_TYPE_KEY]} {self._access_token}"
+                "Authorization": f"{self._state[consts.VDSP_TOKEN_TYPE_KEY]} {self._access_token}"
             }
         except Exception as e:
             self.error_print("Authorization", e)
@@ -931,16 +939,16 @@ class VaronisSaasConnector(BaseConnector):
     def finalize(self):
         if self._access_token:
             try:
-                self._state[VDSP_ACCESS_TOKEN_KEY] = encryption_helper.encrypt(
+                self._state[consts.VDSP_ACCESS_TOKEN_KEY] = encryption_helper.encrypt(
                     self._access_token, self.get_asset_id()
                 )
-                self._state[VDSP_ACCESS_TOKEN_IS_ENCRYPTED] = True
+                self._state[consts.VDSP_ACCESS_TOKEN_IS_ENCRYPTED] = True
             except Exception as e:
                 self.error_print("Unable to encrypt access token", e)
                 return phantom.APP_ERROR
         else:
-            self._state.pop(VDSP_ACCESS_TOKEN_KEY, None)
-            self._state.pop(VDSP_ACCESS_TOKEN_IS_ENCRYPTED, None)
+            self._state.pop(consts.VDSP_ACCESS_TOKEN_KEY, None)
+            self._state.pop(consts.VDSP_ACCESS_TOKEN_IS_ENCRYPTED, None)
 
         self.save_state(self._state)
         return phantom.APP_SUCCESS
@@ -982,7 +990,7 @@ def main():
             login_url = VaronisSaasConnector._get_phantom_base_url() + "/login"
 
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=VDSP_DEFAULT_TIMEOUT)
+            r = requests.get(login_url, verify=verify, timeout=consts.VDSP_DEFAULT_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -1000,7 +1008,7 @@ def main():
                 verify=verify,
                 data=data,
                 headers=headers,
-                timeout=VDSP_DEFAULT_TIMEOUT,
+                timeout=consts.VDSP_DEFAULT_TIMEOUT,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:

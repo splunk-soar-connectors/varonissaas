@@ -27,8 +27,8 @@ from unittest.mock import MagicMock, patch
 
 from phantom.action_result import ActionResult
 
+import varonissaas_consts as consts
 from varonissaas_connector import REQUEST_BACKOFF_FACTOR, REQUEST_RETRIES, VaronisSaasConnector
-from varonissaas_consts import *
 from varonissaas_search import ALERT_STATUSES, CLOSE_REASONS
 from varonissaas_tools import multi_value_to_string_list
 
@@ -41,13 +41,16 @@ class VaronisSaaSTest(unittest.TestCase):
     def test_initialize_enables_tls_verification_by_default(self):
         self.connector.load_state = MagicMock(
             return_value={
-                VDSP_ACCESS_TOKEN_KEY: "cached-token",
-                VDSP_TOKEN_TYPE_KEY: "Bearer",
-                VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
+                consts.VDSP_ACCESS_TOKEN_KEY: "cached-token",
+                consts.VDSP_TOKEN_TYPE_KEY: "Bearer",
+                consts.VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
             }
         )
         self.connector.get_config = MagicMock(
-            return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key"}
+            return_value={
+                consts.VDSP_JSON_BASE_URL_KEY: "https://test.com",
+                consts.VDSP_SCRT: "api-key",
+            }
         )
 
         self.assertTrue(self.connector.initialize())
@@ -57,15 +60,15 @@ class VaronisSaaSTest(unittest.TestCase):
     def test_initialize_keeps_explicit_tls_opt_out(self):
         self.connector.load_state = MagicMock(
             return_value={
-                VDSP_ACCESS_TOKEN_KEY: "cached-token",
-                VDSP_TOKEN_TYPE_KEY: "Bearer",
-                VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
+                consts.VDSP_ACCESS_TOKEN_KEY: "cached-token",
+                consts.VDSP_TOKEN_TYPE_KEY: "Bearer",
+                consts.VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
             }
         )
         self.connector.get_config = MagicMock(
             return_value={
-                VDSP_JSON_BASE_URL_KEY: "https://test.com",
-                VDSP_SCRT: "api-key",
+                consts.VDSP_JSON_BASE_URL_KEY: "https://test.com",
+                consts.VDSP_SCRT: "api-key",
                 "verify_server_cert": False,
             }
         )
@@ -77,13 +80,16 @@ class VaronisSaaSTest(unittest.TestCase):
     @patch("varonissaas_connector.encryption_helper")
     def test_finalize_encrypts_legacy_access_token_state(self, encryption_helper):
         state = {
-            VDSP_ACCESS_TOKEN_KEY: "legacy-token",
-            VDSP_TOKEN_TYPE_KEY: "Bearer",
-            VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
+            consts.VDSP_ACCESS_TOKEN_KEY: "legacy-token",
+            consts.VDSP_TOKEN_TYPE_KEY: "Bearer",
+            consts.VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
         }
         self.connector.load_state = MagicMock(return_value=state)
         self.connector.get_config = MagicMock(
-            return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key"}
+            return_value={
+                consts.VDSP_JSON_BASE_URL_KEY: "https://test.com",
+                consts.VDSP_SCRT: "api-key",
+            }
         )
         self.connector.get_asset_id = MagicMock(return_value=42)
         self.connector.save_state = MagicMock()
@@ -93,21 +99,24 @@ class VaronisSaaSTest(unittest.TestCase):
         self.assertTrue(self.connector.finalize())
 
         encryption_helper.encrypt.assert_called_once_with("legacy-token", 42)
-        self.assertTrue(state[VDSP_ACCESS_TOKEN_IS_ENCRYPTED])
-        self.assertEqual(state[VDSP_ACCESS_TOKEN_KEY], "encrypted-token")
+        self.assertTrue(state[consts.VDSP_ACCESS_TOKEN_IS_ENCRYPTED])
+        self.assertEqual(state[consts.VDSP_ACCESS_TOKEN_KEY], "encrypted-token")
         self.connector.save_state.assert_called_once_with(state)
 
     @patch("varonissaas_connector.encryption_helper")
     def test_initialize_decrypts_persisted_access_token(self, encryption_helper):
         state = {
-            VDSP_ACCESS_TOKEN_KEY: "encrypted-token",
-            VDSP_ACCESS_TOKEN_IS_ENCRYPTED: True,
-            VDSP_TOKEN_TYPE_KEY: "Bearer",
-            VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
+            consts.VDSP_ACCESS_TOKEN_KEY: "encrypted-token",
+            consts.VDSP_ACCESS_TOKEN_IS_ENCRYPTED: True,
+            consts.VDSP_TOKEN_TYPE_KEY: "Bearer",
+            consts.VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
         }
         self.connector.load_state = MagicMock(return_value=state)
         self.connector.get_config = MagicMock(
-            return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key"}
+            return_value={
+                consts.VDSP_JSON_BASE_URL_KEY: "https://test.com",
+                consts.VDSP_SCRT: "api-key",
+            }
         )
         self.connector.get_asset_id = MagicMock(return_value=42)
         encryption_helper.decrypt.return_value = "decrypted-token"
@@ -120,30 +129,33 @@ class VaronisSaaSTest(unittest.TestCase):
     @patch("varonissaas_connector.encryption_helper")
     def test_initialize_refreshes_token_after_decryption_failure(self, encryption_helper):
         state = {
-            VDSP_ACCESS_TOKEN_KEY: "encrypted-token",
-            VDSP_ACCESS_TOKEN_IS_ENCRYPTED: True,
-            VDSP_TOKEN_TYPE_KEY: "Bearer",
-            VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
+            consts.VDSP_ACCESS_TOKEN_KEY: "encrypted-token",
+            consts.VDSP_ACCESS_TOKEN_IS_ENCRYPTED: True,
+            consts.VDSP_TOKEN_TYPE_KEY: "Bearer",
+            consts.VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
         }
         self.connector.load_state = MagicMock(return_value=state)
         self.connector.get_config = MagicMock(
-            return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key"}
+            return_value={
+                consts.VDSP_JSON_BASE_URL_KEY: "https://test.com",
+                consts.VDSP_SCRT: "api-key",
+            }
         )
         self.connector.get_asset_id = MagicMock(return_value=42)
         encryption_helper.decrypt.side_effect = ValueError("bad ciphertext")
 
         def authorize(_):
             self.connector._access_token = "fresh-token"
-            state[VDSP_TOKEN_TYPE_KEY] = "Bearer"
-            state[VDSP_EXPIRES_IN_KEY] = int(time.time()) + 3600
+            state[consts.VDSP_TOKEN_TYPE_KEY] = "Bearer"
+            state[consts.VDSP_EXPIRES_IN_KEY] = int(time.time()) + 3600
 
         self.connector._authorize = MagicMock(side_effect=authorize)
 
         self.assertTrue(self.connector.initialize())
 
         self.connector._authorize.assert_called_once_with("api-key")
-        self.assertNotIn(VDSP_ACCESS_TOKEN_KEY, state)
-        self.assertNotIn(VDSP_ACCESS_TOKEN_IS_ENCRYPTED, state)
+        self.assertNotIn(consts.VDSP_ACCESS_TOKEN_KEY, state)
+        self.assertNotIn(consts.VDSP_ACCESS_TOKEN_IS_ENCRYPTED, state)
         self.assertEqual(self.connector._headers["Authorization"], "Bearer fresh-token")
 
     def test_handle_get_alerts_empty_param(self):
@@ -166,7 +178,7 @@ class VaronisSaaSTest(unittest.TestCase):
 
         # Assert
         self.connector._make_search_call.assert_called_once_with(
-            action_result, query=expected_search_query, page=1, count=VDSP_MAX_ALERTS
+            action_result, query=expected_search_query, page=1, count=consts.VDSP_MAX_ALERTS
         )
         self.assertTrue(status)
         self.assertEqual(
@@ -187,7 +199,7 @@ class VaronisSaaSTest(unittest.TestCase):
         self.connector._make_search_call = MagicMock(return_value=(True, search_response))
         param = {
             "page": 2,
-            "max_results": VDSP_MAX_ALERTS,
+            "max_results": consts.VDSP_MAX_ALERTS,
             "descending_order": False,
             "threat_model_name": "Capture Access request for varadm|Capture Account authentication for varadm|Capture SYSTEM",
             "alert_status": "New|Closed",
@@ -207,7 +219,7 @@ class VaronisSaaSTest(unittest.TestCase):
 
         # Assert
         self.connector._make_search_call.assert_called_once_with(
-            action_result, query=expected_search_query, page=2, count=VDSP_MAX_ALERTS
+            action_result, query=expected_search_query, page=2, count=consts.VDSP_MAX_ALERTS
         )
         self.assertTrue(status)
         self.assertEqual(
@@ -242,7 +254,7 @@ class VaronisSaaSTest(unittest.TestCase):
             action_result,
             query=expected_search_query,
             page=1,
-            count=VDSP_MAX_ALERTED_EVENTS,
+            count=consts.VDSP_MAX_ALERTED_EVENTS,
         )
         self.assertTrue(status)
         self.assertEqual(
@@ -272,7 +284,7 @@ class VaronisSaaSTest(unittest.TestCase):
 
         self.connector._make_rest_call.assert_called_once_with(
             action_result,
-            VDSP_UPDATE_ALET_STATUS_ENDPOINT,
+            consts.VDSP_UPDATE_ALET_STATUS_ENDPOINT,
             method="POST",
             json=json_data,
         )
@@ -299,7 +311,7 @@ class VaronisSaaSTest(unittest.TestCase):
 
         self.connector._make_rest_call.assert_called_once_with(
             action_result,
-            VDSP_UPDATE_ALET_STATUS_ENDPOINT,
+            consts.VDSP_UPDATE_ALET_STATUS_ENDPOINT,
             method="POST",
             json=json_data,
         )
@@ -308,13 +320,16 @@ class VaronisSaaSTest(unittest.TestCase):
     def test_initialize_configures_retry_backoff(self):
         self.connector.load_state = MagicMock(
             return_value={
-                VDSP_ACCESS_TOKEN_KEY: "cached-token",
-                VDSP_TOKEN_TYPE_KEY: "Bearer",
-                VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
+                consts.VDSP_ACCESS_TOKEN_KEY: "cached-token",
+                consts.VDSP_TOKEN_TYPE_KEY: "Bearer",
+                consts.VDSP_EXPIRES_IN_KEY: int(time.time()) + 3600,
             }
         )
         self.connector.get_config = MagicMock(
-            return_value={VDSP_JSON_BASE_URL_KEY: "https://test.com", VDSP_SCRT: "api-key"}
+            return_value={
+                consts.VDSP_JSON_BASE_URL_KEY: "https://test.com",
+                consts.VDSP_SCRT: "api-key",
+            }
         )
 
         self.assertTrue(self.connector.initialize())
@@ -331,9 +346,12 @@ class VaronisSaaSTest(unittest.TestCase):
         recent_cursor = (datetime.now(timezone.utc) - timedelta(days=2)).strftime(
             "%Y-%m-%dT%H:%M:%S.%f%z"
         )
-        self.connector._state = {VDSP_LAST_FETCH_TIME: recent_cursor}
+        self.connector._state = {consts.VDSP_LAST_FETCH_TIME: recent_cursor}
         self.connector.get_config = MagicMock(
-            return_value={VDSP_INGEST_PERIOD_KEY: "30 day", VDSP_INGEST_ARTIFACTS_FLAG: False}
+            return_value={
+                consts.VDSP_INGEST_PERIOD_KEY: "30 day",
+                consts.VDSP_INGEST_ARTIFACTS_FLAG: False,
+            }
         )
         action_result = ActionResult({})
         self.connector.add_action_result = MagicMock(return_value=action_result)
@@ -348,7 +366,7 @@ class VaronisSaaSTest(unittest.TestCase):
 
         self.assertTrue(status)
         earliest = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(
-            days=VDSP_MAX_INGEST_INTERVAL_DAYS
+            days=consts.VDSP_MAX_INGEST_INTERVAL_DAYS
         )
         self.assertAlmostEqual(captured["start_time"], earliest, delta=timedelta(seconds=60))
 
@@ -358,9 +376,12 @@ class VaronisSaaSTest(unittest.TestCase):
         old_cursor = (datetime.now(timezone.utc) - timedelta(days=30)).strftime(
             "%Y-%m-%dT%H:%M:%S.%f%z"
         )
-        self.connector._state = {VDSP_LAST_FETCH_TIME: old_cursor}
+        self.connector._state = {consts.VDSP_LAST_FETCH_TIME: old_cursor}
         self.connector.get_config = MagicMock(
-            return_value={VDSP_INGEST_PERIOD_KEY: "1 day", VDSP_INGEST_ARTIFACTS_FLAG: False}
+            return_value={
+                consts.VDSP_INGEST_PERIOD_KEY: "1 day",
+                consts.VDSP_INGEST_ARTIFACTS_FLAG: False,
+            }
         )
         action_result = ActionResult({})
         self.connector.add_action_result = MagicMock(return_value=action_result)
@@ -374,7 +395,7 @@ class VaronisSaaSTest(unittest.TestCase):
         status = self.connector._on_poll({})
 
         self.assertTrue(status)
-        earliest = datetime.now(timezone.utc) - timedelta(days=VDSP_MAX_INGEST_INTERVAL_DAYS)
+        earliest = datetime.now(timezone.utc) - timedelta(days=consts.VDSP_MAX_INGEST_INTERVAL_DAYS)
         self.assertAlmostEqual(captured["from_ingest_time"], earliest, delta=timedelta(seconds=60))
 
     def test_handle_update_alert_status_reports_failure_on_exception(self):
