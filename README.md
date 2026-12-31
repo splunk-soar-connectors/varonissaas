@@ -4,7 +4,7 @@ Publisher: Varonis <br>
 Connector Version: 2.2.0 <br>
 Product Vendor: Varonis <br>
 Product Name: Varonis SaaS <br>
-Minimum Product Version: 6.2.2
+Minimum Product Version: 7.0.0
 
 Varonis SaaS for Splunk SOAR
 
