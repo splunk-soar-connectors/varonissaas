@@ -1,7 +1,7 @@
 # Varonis SaaS for SOAR
 
 Publisher: Varonis <br>
-Connector Version: 2.2.0 <br>
+Connector Version: 2.2.1 <br>
 Product Vendor: Varonis <br>
 Product Name: Varonis SaaS <br>
 Minimum Product Version: 7.0.0
