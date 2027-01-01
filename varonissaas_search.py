@@ -1,4 +1,4 @@
-# File: varonissaas_search.py
+# This source file is varonissaas_search.py.
 #
 # Copyright (c) Varonis, 2024-2026
 #

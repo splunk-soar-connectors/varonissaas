@@ -1,4 +1,4 @@
-# File: varonissaas_consts.py
+# This source file is varonissaas_consts.py.
 #
 # Copyright (c) Varonis, 2024-2026
 #

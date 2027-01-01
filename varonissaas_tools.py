@@ -1,4 +1,4 @@
-# File: varonissaas_test.py
+# This source file is varonissaas_test.py.
 #
 # Copyright (c) Varonis, 2024-2026
 #

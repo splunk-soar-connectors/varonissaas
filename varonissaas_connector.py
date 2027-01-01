@@ -1,4 +1,4 @@
-# File: varonissaas_connector.py
+# This source file is varonissaas_connector.py.
 #
 # Copyright (c) Varonis, 2024-2026
 #
