@@ -53,9 +53,10 @@ class VaronisSaaSTest(unittest.TestCase):
             }
         )
 
-        self.assertTrue(self.connector.initialize())
+        initialized = self.connector.initialize()
+        assert initialized  # noqa: S101
 
-        self.assertTrue(self.connector._verify)
+        assert self.connector._verify  # noqa: S101
 
     def test_initialize_keeps_explicit_tls_opt_out(self):
         self.connector.load_state = MagicMock(
@@ -73,9 +74,10 @@ class VaronisSaaSTest(unittest.TestCase):
             }
         )
 
-        self.assertTrue(self.connector.initialize())
+        initialized = self.connector.initialize()
+        assert initialized  # noqa: S101
 
-        self.assertFalse(self.connector._verify)
+        assert not self.connector._verify  # noqa: S101
 
     @patch("varonissaas_connector.encryption_helper")
     def test_finalize_encrypts_legacy_access_token_state(self, encryption_helper):
@@ -95,12 +97,14 @@ class VaronisSaaSTest(unittest.TestCase):
         self.connector.save_state = MagicMock()
         encryption_helper.encrypt.return_value = "encrypted-token"
 
-        self.assertTrue(self.connector.initialize())
-        self.assertTrue(self.connector.finalize())
+        initialized = self.connector.initialize()
+        assert initialized  # noqa: S101
+        finalized = self.connector.finalize()
+        assert finalized  # noqa: S101
 
         encryption_helper.encrypt.assert_called_once_with("legacy-token", 42)
-        self.assertTrue(state[consts.VDSP_ACCESS_TOKEN_IS_ENCRYPTED])
-        self.assertEqual(state[consts.VDSP_ACCESS_TOKEN_KEY], "encrypted-token")
+        assert state[consts.VDSP_ACCESS_TOKEN_IS_ENCRYPTED]  # noqa: S101
+        assert state[consts.VDSP_ACCESS_TOKEN_KEY] == "encrypted-token"  # noqa: S101
         self.connector.save_state.assert_called_once_with(state)
 
     @patch("varonissaas_connector.encryption_helper")
@@ -121,10 +125,11 @@ class VaronisSaaSTest(unittest.TestCase):
         self.connector.get_asset_id = MagicMock(return_value=42)
         encryption_helper.decrypt.return_value = "decrypted-token"
 
-        self.assertTrue(self.connector.initialize())
+        initialized = self.connector.initialize()
+        assert initialized  # noqa: S101
 
         encryption_helper.decrypt.assert_called_once_with("encrypted-token", 42)
-        self.assertEqual(self.connector._headers["Authorization"], "Bearer decrypted-token")
+        assert self.connector._headers["Authorization"] == "Bearer decrypted-token"  # noqa: S101
 
     @patch("varonissaas_connector.encryption_helper")
     def test_initialize_refreshes_token_after_decryption_failure(self, encryption_helper):
@@ -151,12 +156,13 @@ class VaronisSaaSTest(unittest.TestCase):
 
         self.connector._authorize = MagicMock(side_effect=authorize)
 
-        self.assertTrue(self.connector.initialize())
+        initialized = self.connector.initialize()
+        assert initialized  # noqa: S101
 
         self.connector._authorize.assert_called_once_with("api-key")
-        self.assertNotIn(consts.VDSP_ACCESS_TOKEN_KEY, state)
-        self.assertNotIn(consts.VDSP_ACCESS_TOKEN_IS_ENCRYPTED, state)
-        self.assertEqual(self.connector._headers["Authorization"], "Bearer fresh-token")
+        assert consts.VDSP_ACCESS_TOKEN_KEY not in state  # noqa: S101
+        assert consts.VDSP_ACCESS_TOKEN_IS_ENCRYPTED not in state  # noqa: S101
+        assert self.connector._headers["Authorization"] == "Bearer fresh-token"  # noqa: S101
 
     def test_handle_get_alerts_empty_param(self):
         # Arrange
@@ -180,12 +186,8 @@ class VaronisSaaSTest(unittest.TestCase):
         self.connector._make_search_call.assert_called_once_with(
             action_result, query=expected_search_query, page=1, count=consts.VDSP_MAX_ALERTS
         )
-        self.assertTrue(status)
-        self.assertEqual(
-            actual_result,
-            expected_result,
-            "handle_get_alerts returns unexpected result.",
-        )
+        assert status  # noqa: S101
+        assert actual_result == expected_result, "handle_get_alerts returns unexpected result."  # noqa: S101
 
     def test_handle_get_alerts(self):
         # Arrange
@@ -221,12 +223,8 @@ class VaronisSaaSTest(unittest.TestCase):
         self.connector._make_search_call.assert_called_once_with(
             action_result, query=expected_search_query, page=2, count=consts.VDSP_MAX_ALERTS
         )
-        self.assertTrue(status)
-        self.assertEqual(
-            actual_result,
-            expected_result,
-            "handle_get_alerts returns unexpected result.",
-        )
+        assert status  # noqa: S101
+        assert actual_result == expected_result, "handle_get_alerts returns unexpected result."  # noqa: S101
         action_result = ActionResult(param)
         self.connector.add_action_result = MagicMock(return_value=action_result)
 
@@ -256,11 +254,9 @@ class VaronisSaaSTest(unittest.TestCase):
             page=1,
             count=consts.VDSP_MAX_ALERTED_EVENTS,
         )
-        self.assertTrue(status)
-        self.assertEqual(
-            actual_result,
-            expected_result,
-            "handle_get_alerted_events returns unexpected result.",
+        assert status  # noqa: S101
+        assert actual_result == expected_result, (  # noqa: S101
+            "handle_get_alerted_events returns unexpected result."
         )
 
     def test_handle_update_alert_status(self):
@@ -288,7 +284,7 @@ class VaronisSaaSTest(unittest.TestCase):
             method="POST",
             json=json_data,
         )
-        self.assertTrue(status)
+        assert status  # noqa: S101
 
     def test_handle_close_alert(self):
         self.connector._make_rest_call = MagicMock()
@@ -315,7 +311,7 @@ class VaronisSaaSTest(unittest.TestCase):
             method="POST",
             json=json_data,
         )
-        self.assertTrue(status)
+        assert status  # noqa: S101
 
     def test_initialize_configures_retry_backoff(self):
         self.connector.load_state = MagicMock(
@@ -332,13 +328,14 @@ class VaronisSaaSTest(unittest.TestCase):
             }
         )
 
-        self.assertTrue(self.connector.initialize())
+        initialized = self.connector.initialize()
+        assert initialized  # noqa: S101
 
         retry = self.connector._session.get_adapter("https://test.com").max_retries
-        self.assertEqual(retry.total, REQUEST_RETRIES)
-        self.assertEqual(retry.backoff_factor, REQUEST_BACKOFF_FACTOR)
-        self.assertIn(304, retry.status_forcelist)
-        self.assertIn(206, retry.status_forcelist)
+        assert retry.total == REQUEST_RETRIES  # noqa: S101
+        assert retry.backoff_factor == REQUEST_BACKOFF_FACTOR  # noqa: S101
+        assert 304 in retry.status_forcelist  # noqa: S101
+        assert 206 in retry.status_forcelist  # noqa: S101
 
     def test_on_poll_caps_activity_window_to_max_interval(self):
         # A large ingest_period must be clamped so the activity window never
@@ -364,11 +361,13 @@ class VaronisSaaSTest(unittest.TestCase):
 
         status = self.connector._on_poll({})
 
-        self.assertTrue(status)
+        assert status  # noqa: S101
         earliest = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(
             days=consts.VDSP_MAX_INGEST_INTERVAL_DAYS
         )
-        self.assertAlmostEqual(captured["start_time"], earliest, delta=timedelta(seconds=60))
+        start_time = captured["start_time"]
+        tolerance = timedelta(seconds=60)
+        assert start_time == earliest or abs(start_time - earliest) <= tolerance  # noqa: S101
 
     def test_on_poll_caps_ingest_cursor_to_max_interval(self):
         # A cursor that has fallen far behind must be clamped so the ingest-time
@@ -394,9 +393,11 @@ class VaronisSaaSTest(unittest.TestCase):
 
         status = self.connector._on_poll({})
 
-        self.assertTrue(status)
+        assert status  # noqa: S101
         earliest = datetime.now(timezone.utc) - timedelta(days=consts.VDSP_MAX_INGEST_INTERVAL_DAYS)
-        self.assertAlmostEqual(captured["from_ingest_time"], earliest, delta=timedelta(seconds=60))
+        from_ingest_time = captured["from_ingest_time"]
+        tolerance = timedelta(seconds=60)
+        assert from_ingest_time == earliest or abs(from_ingest_time - earliest) <= tolerance  # noqa: S101
 
     def test_handle_update_alert_status_reports_failure_on_exception(self):
         # A failure raised inside the handler must not be reported as success.
@@ -407,7 +408,7 @@ class VaronisSaaSTest(unittest.TestCase):
 
         status = self.connector._handle_update_alert_status(param)
 
-        self.assertFalse(status)
+        assert not status  # noqa: S101
         self.connector._make_rest_call.assert_not_called()
 
     def test_handle_close_alert_reports_failure_on_exception(self):
@@ -418,7 +419,7 @@ class VaronisSaaSTest(unittest.TestCase):
 
         status = self.connector._handle_close_alert(param)
 
-        self.assertFalse(status)
+        assert not status  # noqa: S101
         self.connector._make_rest_call.assert_not_called()
 
     def test_handle_get_alerted_events_reports_failure_on_exception(self):
@@ -429,7 +430,7 @@ class VaronisSaaSTest(unittest.TestCase):
 
         status = self.connector._handle_get_alerted_events(param)
 
-        self.assertFalse(status)
+        assert not status  # noqa: S101
         self.connector._make_search_call.assert_not_called()
 
     @patch("varonissaas_connector.create_alert_request")
@@ -439,59 +440,44 @@ class VaronisSaaSTest(unittest.TestCase):
         aware_start = datetime.now(timezone.utc) - timedelta(days=1)
         self.connector._get_alerts_payload(from_ingest_time=aware_start)
         aware_end = create_alert_request.call_args.kwargs["ingest_time_end"]
-        self.assertIsNotNone(aware_end.tzinfo)
-        self.assertGreater(aware_end, aware_start)
+        assert aware_end.tzinfo is not None  # noqa: S101
+        assert aware_end > aware_start  # noqa: S101
 
         naive_start = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=1)
         self.connector._get_alerts_payload(from_ingest_time=naive_start)
         naive_end = create_alert_request.call_args.kwargs["ingest_time_end"]
-        self.assertIsNone(naive_end.tzinfo)
-        self.assertGreater(naive_end, naive_start)
+        assert naive_end.tzinfo is None  # noqa: S101
+        assert naive_end > naive_start  # noqa: S101
 
 
 class MultiValueToStringListTest(unittest.TestCase):
     def test_splits_on_pipe(self):
-        self.assertEqual(
-            multi_value_to_string_list("New|Closed|Open"),
-            ["New", "Closed", "Open"],
-        )
+        assert multi_value_to_string_list("New|Closed|Open") == ["New", "Closed", "Open"]  # noqa: S101
 
     def test_strips_surrounding_whitespace(self):
-        self.assertEqual(
-            multi_value_to_string_list("High| Low | Medium"),
-            ["High", "Low", "Medium"],
-        )
+        assert multi_value_to_string_list("High| Low | Medium") == ["High", "Low", "Medium"]  # noqa: S101
 
     def test_preserves_commas_inside_values(self):
         # Names may legitimately contain commas; when a pipe is present it wins.
-        self.assertEqual(
-            multi_value_to_string_list("Doe, John|Roe, Jane"),
-            ["Doe, John", "Roe, Jane"],
-        )
+        assert multi_value_to_string_list("Doe, John|Roe, Jane") == ["Doe, John", "Roe, Jane"]  # noqa: S101
 
     def test_falls_back_to_comma_for_legacy_values(self):
         # Assets and playbooks created before the pipe separator must keep working.
-        self.assertEqual(
-            multi_value_to_string_list("id1,id2,id3"),
-            ["id1", "id2", "id3"],
-        )
-        self.assertEqual(
-            multi_value_to_string_list("New, Closed"),
-            ["New", "Closed"],
-        )
+        assert multi_value_to_string_list("id1,id2,id3") == ["id1", "id2", "id3"]  # noqa: S101
+        assert multi_value_to_string_list("New, Closed") == ["New", "Closed"]  # noqa: S101
 
     def test_single_value_returns_single_item_list(self):
-        self.assertEqual(multi_value_to_string_list("Capture SYSTEM"), ["Capture SYSTEM"])
+        assert multi_value_to_string_list("Capture SYSTEM") == ["Capture SYSTEM"]  # noqa: S101
 
     def test_list_input_is_returned_unchanged(self):
-        self.assertEqual(multi_value_to_string_list(["New", "Closed"]), ["New", "Closed"])
+        assert multi_value_to_string_list(["New", "Closed"]) == ["New", "Closed"]  # noqa: S101
 
     def test_empty_input_returns_empty_list(self):
-        self.assertEqual(multi_value_to_string_list(""), [])
-        self.assertEqual(multi_value_to_string_list(None), [])
+        assert multi_value_to_string_list("") == []  # noqa: S101
+        assert multi_value_to_string_list(None) == []  # noqa: S101
 
     def test_custom_separator_is_respected(self):
-        self.assertEqual(multi_value_to_string_list("a,b,c", separator=","), ["a", "b", "c"])
+        assert multi_value_to_string_list("a,b,c", separator=",") == ["a", "b", "c"]  # noqa: S101
 
 
 if __name__ == "__main__":
